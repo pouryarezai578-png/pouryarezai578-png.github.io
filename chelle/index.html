@@ -1152,21 +1152,6 @@ function routineHTML(){
         '<span style="display:flex;flex-shrink:0;align-items:center;gap:.5rem"><span class="progress-track" style="width:6rem;display:none" aria-hidden="true"></span><span aria-hidden="true" style="font-size:1.125rem;font-weight:900;color:var(--dim)">' + (open?"▴":"▾") + '</span></span></button>';
       if (open){
         h += '<div style="border-top:1px solid var(--border);padding:1rem">';
-        if (firstRepeatPack<=daysLeft){
-          if (state.hiddenBankInfo[t.subject]){
-            h += '<div style="margin-bottom:.75rem;text-align:left"><button type="button" data-bankinfo-show="' + t.subject + '" style="border:none;background:transparent;font-size:.6875rem;font-weight:700;color:var(--dim);text-decoration:underline;text-underline-offset:4px;min-height:2rem">نمایش توضیح چرخش سؤال‌ها</button></div>';
-          } else {
-            var rem = pool.length % 10;
-            h += '<div class="bank-info"><button type="button" class="x" data-bankinfo-hide="' + t.subject + '" aria-label="پنهان کردن توضیح چرخش سؤال‌ها" title="پنهان کردن این توضیح">✕</button>' +
-              '<p class="xs dim" style="margin:0;line-height:1.9"><b style="color:var(--text)">سؤال‌ها پراکنده‌اند و دور اول و دور مرور، جدا از هم‌اند:</b> سؤال‌های هر بسته از سراسر بانک این بخش چیده می‌شوند، نه پشت سر هم؛ این بخش در مجموع ' + fa(pool.length) + ' سؤال دارد. ';
-            if (rem===0){
-              h += 'بسته‌های ۱ تا ' + fa(firstRepeatPack-1) + ' همه‌ی این سؤال‌ها را برای اولین بار می‌آورند؛ از بسته‌ی ' + fa(firstRepeatPack) + ' به بعد سؤال تازه‌ای نیست و همان سؤال‌ها برای مرور برمی‌گردند، اما این بار با ترکیب و ترتیبی پراکنده و متفاوت؛ هیچ بسته‌ی مروری عین یک بسته‌ی قبلی نیست.';
-            } else {
-              h += 'بسته‌های ۱ تا ' + fa(Math.floor(pool.length/10)) + ' کاملاً تازه‌اند (' + fa(Math.floor(pool.length/10)*10) + ' سؤال). بسته‌ی ' + fa(firstRepeatPack) + ' نیمه‌تازه است: ' + fa(rem) + ' سؤال تازه‌ی آخر را دارد و ' + fa(10-rem) + ' سؤال از ابتدای همین دور برای کامل شدن بسته در آن می‌آید. از بسته‌ی ' + fa(firstRepeatPack+1) + ' به بعد سؤال تازه‌ای نیست و همان سؤال‌ها برای مرور برمی‌گردند، اما با ترکیب و ترتیبی پراکنده و متفاوت؛ هیچ بسته‌ی مروری عین یک بسته‌ی قبلی نیست.';
-            }
-            h += '</p></div>';
-          }
-        }
         h += '<div class="pack-grid">';
         for (var n=1;n<=daysLeft;n++){
           var att = null;
