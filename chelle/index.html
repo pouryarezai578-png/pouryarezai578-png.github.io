@@ -6,7 +6,7 @@
 <meta name="color-scheme" content="light dark" />
 <link rel="icon" href="data:," />
 <title>چله‌نشینی فرهنگیان - نسخه عمومی</title>
-<meta name="description" content="روتین تست هر شب تا کنکور فرهنگیان: برای هر درس تعلیم و تربیت اسلامی و هر مبحث هوش و استعداد معلمی، پنج بسته‌ی آماده (روتین، سخت، درسنامه، کنکوری و مرور)، با کارنامه‌ی کنکوری و تحلیل نقاط ضعف. ورود آزاد برای همه‌ی داوطلبان، بدون ثبت‌نام و رمز عبور." />
+<meta name="description" content="روتین تست هر شب تا کنکور فرهنگیان: برای هر درس تعلیم و تربیت اسلامی و هر مبحث هوش و استعداد معلمی، پنج بسته‌ی آماده (روتین، سخت، درسنامه، کنکوری و مرور)، با کارنامه‌ی کنکوری و تحلیل نقاط ضعف. شروع با اسم خود داوطلب، بدون رمز عبور." />
 <meta property="og:type" content="website" />
 <meta property="og:title" content="چله‌نشینی فرهنگیان" />
 <meta property="og:description" content="روتین تست هر شب تا کنکور: پنج بسته برای هر درس تعلیم و هوش، کارنامه با نمره‌ی منفی کنکور و تحلیل نقاط ضعف. ورود آزاد برای همه‌ی داوطلبان." />
@@ -327,7 +327,7 @@ function selectPackQuestions(rows, kind){
    بستن صفحه پاک نشود. هیچ داده‌ای به سرور فرستاده نمی‌شود. */
 var STORAGE_KEY = "chelle-neshini-farhangian:v1";
 var state = {
-  profile: null,          // {firstName,lastName,field,startDate,guest}
+  profile: null,          // {firstName,lastName,field,startDate}
   attempts: [],           // {id,kind,topic,subject,pack,packKind,dayKey,title,qids,answers:{qid:{chosen,marked}},startedAt,limitSec,submittedAt,durationSec,correct,wrong,blank,pOverall,pTalim,pHosh}
   nextId: 1,
   view: { name:"dashboard" },
@@ -356,12 +356,12 @@ function loadState(){
     data = JSON.parse(raw);
   } catch(e){ return false; }
   if (!data || typeof data !== "object") return false;
-  if (data.profile && typeof data.profile === "object" && typeof data.profile.firstName === "string" && data.profile.firstName){
+  /* پروفایل مهمان قدیمی معتبر نیست: ورود فقط با اسم خود داوطلب است، پس پروفایل مهمان بارگذاری نمی‌شود تا داوطلب با اسم خودش ثبت‌نام کند. */
+  if (data.profile && typeof data.profile === "object" && typeof data.profile.firstName === "string" && data.profile.firstName && !data.profile.guest){
     state.profile = {
       firstName: data.profile.firstName,
       lastName: typeof data.profile.lastName === "string" ? data.profile.lastName : "",
       field: typeof data.profile.field === "string" ? data.profile.field : "",
-      guest: !!data.profile.guest,
       startDate: typeof data.profile.startDate === "string" && data.profile.startDate ? data.profile.startDate : tehranDayKey()
     };
   }
@@ -501,7 +501,7 @@ function submitAttempt(att){
 var app = document.getElementById("app");
 var SHARE_URL = "https://pouryarezai578-png.github.io/chelle/";
 var SHARE_TITLE = "چله‌نشینی فرهنگیان";
-var SHARE_TEXT = "چله‌نشینی فرهنگیان — روتین تست هر شب تا کنکور فرهنگیان، با کارنامه‌ی کنکوری و تحلیل نقاط ضعف. رایگان و بدون ثبت‌نام برای همه‌ی داوطلبان:";
+var SHARE_TEXT = "چله‌نشینی فرهنگیان — روتین تست هر شب تا کنکور فرهنگیان، با کارنامه‌ی کنکوری و تحلیل نقاط ضعف. رایگان برای همه‌ی داوطلبان:";
 function brandHeader(){
   var enc = encodeURIComponent(SHARE_URL);
   var encT = encodeURIComponent(SHARE_TEXT + "\n" + SHARE_URL);
@@ -623,7 +623,7 @@ function renderProfileGate(){
     brandHeader() +
     '<div class="card" style="width:100%;max-width:28rem;border-radius:1.5rem">' +
       '<p style="font-size:1.5rem;font-weight:900;color:var(--accent);margin:0">چله‌نشینی فرهنگیان</p>' +
-      '<p class="small lead dim" style="margin-top:.5rem">روتین تست هر شب تا کنکور اردیبهشت، برای همه‌ی داوطلبان فرهنگیان و کاملاً آزاد: بدون ثبت‌نام و رمز عبور. کافی است دکمه‌ی «ورود مهمان» را بزنی تا همه‌ی امکانات برایت باز شود و چله‌ی تو از امروز آغاز شود؛ اگر هم دوست داشتی، پایین‌تر با اسمت وارد شو تا چله‌ات شخصی شود.</p>' +
+      '<p class="small lead dim" style="margin-top:.5rem">روتین تست هر شب تا کنکور اردیبهشت، برای همه‌ی داوطلبان فرهنگیان. برای شروع کافی است اسمت را بنویسی؛ چله‌ی تو با اسم خودت از امروز آغاز می‌شود و داشبورد، آزمون‌ها، کارنامه و نقاط ضعفت مخصوص خودت می‌ماند.</p>' +
       '<div class="grid2" style="margin-top:1rem;gap:.5rem">' +
         gateFeature("🌙", "روتین شبانه", "هر شب آزمون ۲۰ سؤالی تا روز کنکور") +
         gateFeature("▤", "۵ بسته برای هر درس", "روتین، سخت، درسنامه، کنکوری و مرور") +
@@ -631,10 +631,6 @@ function renderProfileGate(){
         gateFeature("◎", "تحلیل نقاط ضعف", "آزمون جبرانی برای جبران هر مبحث ضعیف") +
       '</div>' +
       '<div class="stack-sm" style="margin-top:1.25rem;gap:.75rem">' +
-        (ex ? '' :
-          '<button type="button" class="btn btn-gold" id="pf-guest" style="font-size:1.0625rem;padding:1rem 1.5rem">ورود مهمان — شروع فوری</button>' +
-          '<p class="tiny dim center" style="margin:0;line-height:1.8">بدون وارد کردن هیچ مشخصاتی وارد می‌شوی و همه‌ی امکانات برایت فعال است: داشبورد، آزمون شبانه، پنج بسته‌ی هر درس، کارنامه‌ی کنکوری و تحلیل نقاط ضعف.</p>' +
-          '<p class="small dim center" style="margin:.25rem 0 0;font-weight:700">یا با اسمت شروع کن تا چله‌ات شخصی شود:</p>') +
         '<label class="fl">نام<input type="text" id="pf-first" autocomplete="given-name" value="' + (ex ? esc(ex.firstName) : '') + '"></label>' +
         '<label class="fl">نام خانوادگی (اختیاری)<input type="text" id="pf-last" autocomplete="family-name" value="' + (ex ? esc(ex.lastName||"") : '') + '"></label>' +
         '<label class="fl">رشته (اختیاری)<input type="text" id="pf-field" placeholder="مثلاً انسانی، تجربی، ریاضی" value="' + (ex ? esc(ex.field||"") : '') + '"></label>' +
@@ -664,17 +660,10 @@ function renderProfileGate(){
     var l = document.getElementById("pf-last").value.trim();
     var fd = document.getElementById("pf-field").value.trim();
     var err = document.getElementById("pf-error");
-    if (!f){ err.textContent = "فقط نامت را بنویس تا شروع کنیم؛ نام خانوادگی و رشته اختیاری‌اند. یا با دکمه‌ی «ورود مهمان» بدون مشخصات وارد شو."; err.style.display="block"; return; }
-    state.profile = { firstName:f, lastName:l, field:fd, guest: ex ? !!ex.guest && f==="مهمان" : false, startDate: ex ? ex.startDate : tehranDayKey() };
+    if (!f){ err.textContent = "فقط نامت را بنویس تا شروع کنیم؛ نام خانوادگی و رشته اختیاری‌اند."; err.style.display="block"; return; }
+    state.profile = { firstName:f, lastName:l, field:fd, startDate: ex ? ex.startDate : tehranDayKey() };
     saveState();
     state.view = ex ? { name:"dashboard" } : entryView();
-    render(); window.scrollTo(0,0);
-  });
-  var guestBtn = document.getElementById("pf-guest");
-  if (guestBtn) guestBtn.addEventListener("click", function(){
-    state.profile = { firstName:"مهمان", lastName:"", field:"", guest:true, startDate: tehranDayKey() };
-    saveState();
-    state.view = entryView();
     render(); window.scrollTo(0,0);
   });
   var backBtn = document.getElementById("pf-back");
@@ -706,7 +695,7 @@ function renderProfileGate(){
         if (!Array.isArray(data.attempts)) throw new Error("bad");
         var newAttempts = data.attempts.filter(function(a){ return a && typeof a==="object" && typeof a.id==="number" && Array.isArray(a.qids) && a.answers && typeof a.answers==="object" && typeof a.title==="string"; });
         if (data.attempts.length && !newAttempts.length) throw new Error("bad");
-        var newProfile = { firstName:data.profile.firstName, lastName:typeof data.profile.lastName==="string"?data.profile.lastName:"", field:typeof data.profile.field==="string"?data.profile.field:"", guest:!!data.profile.guest, startDate:typeof data.profile.startDate==="string"&&data.profile.startDate?data.profile.startDate:tehranDayKey() };
+        var newProfile = { firstName:data.profile.firstName, lastName:typeof data.profile.lastName==="string"?data.profile.lastName:"", field:typeof data.profile.field==="string"?data.profile.field:"", startDate:typeof data.profile.startDate==="string"&&data.profile.startDate?data.profile.startDate:tehranDayKey() };
         var maxId = 0; newAttempts.forEach(function(a){ if (a.id>maxId) maxId=a.id; });
         var newNextId = (typeof data.nextId==="number" && data.nextId>maxId) ? data.nextId : maxId+1;
         var newHidden = (data.hiddenBankInfo && typeof data.hiddenBankInfo==="object") ? data.hiddenBankInfo : {};
