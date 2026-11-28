@@ -63,6 +63,8 @@ img{max-width:100%}
 .share-link{display:inline-block;border:1px solid var(--border);background:var(--surface);color:var(--text);border-radius:9999px;padding:.5rem 1rem;font-size:.8125rem;font-weight:700;text-decoration:none;min-height:2.25rem}
 .share-copy{border:1px solid var(--border);background:var(--surface2);color:var(--text);border-radius:9999px;padding:.5rem 1rem;font-size:.8125rem;font-weight:700;min-height:2.25rem}
 .share-msg{margin:0;font-size:.8125rem;font-weight:700;color:var(--ok)}
+.join-big-btn{display:flex;width:100%;align-items:center;justify-content:center;gap:.5rem;border-radius:1rem;background:var(--accent);color:#fff;padding:1.125rem 1.25rem;font-size:1.125rem;font-weight:900;text-decoration:none;box-shadow:0 6px 18px rgba(0,0,0,.18);min-height:3.5rem;line-height:1.6;text-align:center}
+.join-step-badge{display:inline-block;border-radius:9999px;background:var(--gold-soft);color:var(--gold-text);padding:.375rem .875rem;font-size:.8125rem;font-weight:900}
 /* ---- nav ---- */
 .sidenav{position:fixed;inset-inline:0;bottom:0;z-index:30;border-top:1px solid var(--border);background:var(--surface);padding-bottom:env(safe-area-inset-bottom)}
 .sidenav .who{display:none}
@@ -327,7 +329,7 @@ function selectPackQuestions(rows, kind){
    بستن صفحه پاک نشود. هیچ داده‌ای به سرور فرستاده نمی‌شود. */
 var STORAGE_KEY = "chelle-neshini-farhangian:v1";
 var state = {
-  profile: null,          // {firstName,lastName,field,startDate}
+  profile: null,          // {firstName,lastName,field,eitaId,startDate}
   attempts: [],           // {id,kind,topic,subject,pack,packKind,dayKey,title,qids,answers:{qid:{chosen,marked}},startedAt,limitSec,submittedAt,durationSec,correct,wrong,blank,pOverall,pTalim,pHosh}
   nextId: 1,
   view: { name:"dashboard" },
@@ -362,6 +364,7 @@ function loadState(){
       firstName: data.profile.firstName,
       lastName: typeof data.profile.lastName === "string" ? data.profile.lastName : "",
       field: typeof data.profile.field === "string" ? data.profile.field : "",
+      eitaId: typeof data.profile.eitaId === "string" ? data.profile.eitaId : "",
       startDate: typeof data.profile.startDate === "string" && data.profile.startDate ? data.profile.startDate : tehranDayKey()
     };
   }
@@ -617,6 +620,30 @@ function syncHash(name){
 function gateFeature(icon, title, desc){
   return '<div style="border-radius:1rem;background:var(--surface2);padding:.75rem"><p class="small" style="margin:0;font-weight:900">' + icon + ' ' + esc(title) + '</p><p class="tiny dim" style="margin:.25rem 0 0;line-height:1.7">' + esc(desc) + '</p></div>';
 }
+function renderChannelJoinStep(nextView){
+  var p = state.profile;
+  var dest = nextView || { name:"dashboard" };
+  app.innerHTML = '<div style="display:flex;min-height:100vh;flex-direction:column;align-items:center;justify-content:center;gap:.5rem;padding:2.5rem 1rem">' +
+    brandHeader() +
+    '<div class="card" style="width:100%;max-width:28rem;border-radius:1.5rem;text-align:center">' +
+      '<span class="join-step-badge">قدم بعدی · عضویت در کانال ایتا</span>' +
+      '<p style="font-size:1.375rem;font-weight:900;color:var(--accent);margin:.875rem 0 0;line-height:1.7">ثبت‌نامت کامل شد' + (p && p.firstName ? '، ' + esc(p.firstName) : '') + ' جان!</p>' +
+      '<p class="small lead dim" style="margin-top:.5rem;text-align:right">حالا عضو کانال ایتای کنکور فرهنگیان شو تا اطلاع‌رسانی‌ها، فایل‌ها و برنامه‌های روزانه‌ی چله‌نشینی را از دست ندهی.</p>' +
+      '<div style="background:var(--surface2);border-radius:1rem;padding:.875rem 1rem;margin-top:1rem;text-align:right">' +
+        '<p class="small" style="margin:0;line-height:1.9">با دکمه‌ی زیر، کانال در ایتا باز می‌شود؛ آنجا دکمه‌ی <strong>«عضویت»</strong> را بزن تا خودت عضو کانال شوی. عضویت فقط با لمس خودت در ایتا انجام می‌شود.</p>' +
+      '</div>' +
+      '<a class="join-big-btn" href="https://eitaa.com/konkur_farhangian100" target="_blank" rel="noreferrer" style="margin-top:1.25rem">عضویت در کانال ایتای کنکور فرهنگیان</a>' +
+      '<p class="tiny dim" style="margin:.625rem 0 0;line-height:1.8">@konkur_farhangian100</p>' +
+      '<button type="button" class="btn btn-accent" id="join-done" style="width:100%;margin-top:1rem">عضو شدم، برو به داشبورد</button>' +
+      '<button type="button" class="btn btn-soft" id="join-skip" style="width:100%;margin-top:.5rem">فعلاً رد کن و برو به داشبورد</button>' +
+    '</div></div>';
+  bindBrand();
+  function go(){ state.view = dest; syncHash(dest.name); render(); window.scrollTo(0,0); }
+  var doneBtn = document.getElementById("join-done");
+  if (doneBtn) doneBtn.addEventListener("click", go);
+  var skipBtn = document.getElementById("join-skip");
+  if (skipBtn) skipBtn.addEventListener("click", go);
+}
 function renderProfileGate(){
   var ex = state.profile;
   app.innerHTML = '<div style="display:flex;min-height:100vh;flex-direction:column;align-items:center;justify-content:center;gap:.5rem;padding:2.5rem 1rem">' +
@@ -631,9 +658,10 @@ function renderProfileGate(){
         gateFeature("◎", "تحلیل نقاط ضعف", "آزمون جبرانی برای جبران هر مبحث ضعیف") +
       '</div>' +
       '<div class="stack-sm" style="margin-top:1.25rem;gap:.75rem">' +
-        '<label class="fl">نام<input type="text" id="pf-first" autocomplete="given-name" value="' + (ex ? esc(ex.firstName) : '') + '"></label>' +
-        '<label class="fl">نام خانوادگی (اختیاری)<input type="text" id="pf-last" autocomplete="family-name" value="' + (ex ? esc(ex.lastName||"") : '') + '"></label>' +
+        '<label class="fl">نام<input type="text" id="pf-first" autocomplete="given-name" placeholder="نام خودت را بنویس" value="' + (ex ? esc(ex.firstName) : '') + '"></label>' +
+        '<label class="fl">نام خانوادگی (اختیاری)<input type="text" id="pf-last" autocomplete="family-name" placeholder="نام خانوادگی" value="' + (ex ? esc(ex.lastName||"") : '') + '"></label>' +
         '<label class="fl">رشته (اختیاری)<input type="text" id="pf-field" placeholder="مثلاً انسانی، تجربی، ریاضی" value="' + (ex ? esc(ex.field||"") : '') + '"></label>' +
+        '<label class="fl">آیدی ایتا (اختیاری)<input type="text" id="pf-eita" dir="ltr" style="text-align:left" autocomplete="off" placeholder="@your_id" value="' + (ex ? esc(ex.eitaId||"") : '') + '"><span class="tiny dim" style="font-weight:400;line-height:1.7">آیدی ایتایت را بنویس تا مشخصاتت کامل باشد؛ نوشتنش اجباری نیست و فقط روی همین گوشی ذخیره می‌شود.</span></label>' +
         '<p class="err-text" id="pf-error" style="display:none;margin:0"></p>' +
         '<button type="button" class="btn btn-accent" id="pf-submit">' + (ex ? "ذخیره‌ی مشخصات" : "شروع چله با اسم من") + '</button>' +
         (ex ? '<button type="button" class="btn btn-soft" id="pf-back">بازگشت بدون تغییر</button>' : '') +
@@ -659,11 +687,15 @@ function renderProfileGate(){
     var f = document.getElementById("pf-first").value.trim();
     var l = document.getElementById("pf-last").value.trim();
     var fd = document.getElementById("pf-field").value.trim();
+    var eitaEl = document.getElementById("pf-eita");
+    var eita = eitaEl ? eitaEl.value.trim() : "";
     var err = document.getElementById("pf-error");
-    if (!f){ err.textContent = "فقط نامت را بنویس تا شروع کنیم؛ نام خانوادگی و رشته اختیاری‌اند."; err.style.display="block"; return; }
-    state.profile = { firstName:f, lastName:l, field:fd, startDate: ex ? ex.startDate : tehranDayKey() };
+    if (!f){ err.textContent = "فقط نامت را بنویس تا شروع کنیم؛ نام خانوادگی، رشته و آیدی ایتا اختیاری‌اند."; err.style.display="block"; return; }
+    var isNew = !ex;
+    state.profile = { firstName:f, lastName:l, field:fd, eitaId:eita, startDate: ex ? ex.startDate : tehranDayKey() };
     saveState();
-    state.view = ex ? { name:"dashboard" } : entryView();
+    if (isNew){ renderChannelJoinStep(entryView()); window.scrollTo(0,0); return; }
+    state.view = { name:"dashboard" };
     render(); window.scrollTo(0,0);
   });
   var backBtn = document.getElementById("pf-back");
@@ -695,7 +727,7 @@ function renderProfileGate(){
         if (!Array.isArray(data.attempts)) throw new Error("bad");
         var newAttempts = data.attempts.filter(function(a){ return a && typeof a==="object" && typeof a.id==="number" && Array.isArray(a.qids) && a.answers && typeof a.answers==="object" && typeof a.title==="string"; });
         if (data.attempts.length && !newAttempts.length) throw new Error("bad");
-        var newProfile = { firstName:data.profile.firstName, lastName:typeof data.profile.lastName==="string"?data.profile.lastName:"", field:typeof data.profile.field==="string"?data.profile.field:"", startDate:typeof data.profile.startDate==="string"&&data.profile.startDate?data.profile.startDate:tehranDayKey() };
+        var newProfile = { firstName:data.profile.firstName, lastName:typeof data.profile.lastName==="string"?data.profile.lastName:"", field:typeof data.profile.field==="string"?data.profile.field:"", eitaId:typeof data.profile.eitaId==="string"?data.profile.eitaId:"", startDate:typeof data.profile.startDate==="string"&&data.profile.startDate?data.profile.startDate:tehranDayKey() };
         var maxId = 0; newAttempts.forEach(function(a){ if (a.id>maxId) maxId=a.id; });
         var newNextId = (typeof data.nextId==="number" && data.nextId>maxId) ? data.nextId : maxId+1;
         var newHidden = (data.hiddenBankInfo && typeof data.hiddenBankInfo==="object") ? data.hiddenBankInfo : {};
